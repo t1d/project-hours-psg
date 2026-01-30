@@ -1,0 +1,623 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <title>Projektstunden erfassen – Psychiatrie St.Gallen</title>
+  <style>
+    :root { --border:#d0d0d0; --bg:#fafafa; }
+    body { font-family: Arial, sans-serif; margin: 28px; color:#111; }
+    header { display:flex; align-items:center; gap:16px; margin-bottom: 18px; }
+    header img {
+      max-height: 70px;
+      max-width: 340px;
+      height: auto;
+      width: auto;
+      object-fit: contain;
+      display:block;
+    }
+    h1 { font-size: 20px; margin: 0; }
+
+    /* gleiche Fluchthöhe */
+    .grid { display:grid; grid-template-columns: repeat(3, minmax(220px, 1fr)); gap: 14px 18px; align-items:start; }
+    label { display:block; font-size: 12px; margin-bottom: 6px; }
+    input, select, button { padding: 8px; width: 100%; box-sizing: border-box; }
+    input[type="number"] { text-align: right; }
+
+    .row { display:flex; gap:10px; }
+    .row > * { flex: 1; }
+
+    .card { border:1px solid var(--border); border-radius: 10px; padding: 14px; background: white; }
+    .subtle { color:#444; font-size: 12px; margin-top: 6px; }
+    .actions { display:flex; gap:10px; flex-wrap: wrap; margin-top: 14px; }
+
+    button { cursor:pointer; border:1px solid var(--border); background: var(--bg); border-radius: 8px; }
+    button.primary { background: #111; color: #fff; border-color:#111; }
+    button.small { padding: 6px 8px; width:auto; }
+    button.danger { background: #fff; border-color:#b00020; color:#b00020; }
+
+    table { width: 100%; border-collapse: collapse; margin-top: 14px; }
+    th, td { border: 1px solid var(--border); padding: 8px; font-size: 13px; }
+    th { background: var(--bg); text-align: left; }
+    td.num { text-align: right; }
+
+    .two-col { display:grid; grid-template-columns: 1fr 1fr; gap: 18px; margin-top: 18px; }
+    .hidden { display:none !important; }
+    .hint { font-size: 12px; color:#333; margin-top: 6px; }
+    .divider-note { margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--border); }
+
+    @media (max-width: 1000px) {
+      .grid { grid-template-columns: 1fr; }
+      .two-col { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <!-- Logo eingebettet (Base64), keine separate Datei nötig -->
+  <img alt="Psychiatrie St.Gallen"
+       src="data:image/png;base64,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" />
+  <div>
+    <h1>PSG ICT-Projektstunden 2026 erfassen</h1>
+    <div class="subtle">Export als CSV für Excel.</div>
+  </div>
+</header>
+
+<div class="card">
+  <div class="grid">
+
+    <!-- USER -->
+    <div>
+      <label for="userSelect">Benutzer</label>
+      <select id="userSelect"></select>
+
+      <div id="userAddBlock" class="hint hidden">
+        <div class="row" style="margin-top:10px;">
+          <input id="newUserName" type="text" placeholder="Vorname Nachname" />
+          <select id="newUserCategory">
+            <option value="Leitung ICT">Leitung ICT</option>
+            <option value="Assistent und Projektsupport ICT">Assistent und Projektsupport ICT</option>
+            <option value="Technik ICT">Technik ICT</option>
+            <option value="Applikationen ICT">Applikationen ICT</option>
+            <option value="Service und Support ICT">Service und Support ICT</option>
+            <option value="Personal in Ausbildung">Personal in Ausbildung</option>
+          </select>
+        </div>
+        <div class="actions" style="margin-top:10px;">
+          <button type="button" onclick="addUser()">Benutzer hinzufügen</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- PROJECT -->
+    <div>
+      <label for="projectSelect">Projekt</label>
+      <select id="projectSelect"></select>
+
+      <div id="projectAddBlock" class="hint hidden">
+        <div class="row" style="margin-top:10px;">
+          <input id="newProjectName" type="text" placeholder="Neues Projekt" />
+          <button type="button" onclick="addProject()">Projekt hinzufügen</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- MONTH -->
+    <div>
+      <label for="monthSelect">Monat</label>
+      <select id="monthSelect"></select>
+    </div>
+
+    <!-- TYPE -->
+    <div>
+      <label for="typeSelect">Stundenart</label>
+      <select id="typeSelect">
+        <option value="Intern">Intern</option>
+        <option value="Extern">Extern</option>
+      </select>
+    </div>
+
+    <!-- ROLE FLAG -->
+    <div>
+      <label for="roleSelect">Rolle im Projekt</label>
+      <select id="roleSelect">
+        <option value="Projektmitarbeit">Projektmitarbeit</option>
+        <option value="Projektleitung">Projektleitung</option>
+      </select>
+    </div>
+
+    <!-- HOURS -->
+    <div>
+      <label for="hoursInput">Stunden</label>
+      <input id="hoursInput" type="number" min="0" step="0.25" placeholder="z. B. 2.5" />
+    </div>
+
+  </div>
+
+  <div class="divider-note subtle">
+    Hinweis: <b>Extern</b> = Lieferant/Provider.
+  </div>
+
+  <div class="actions">
+    <button type="button" class="primary" onclick="saveEntry()">Speichern</button>
+    <button type="button" onclick="exportDetailsCSV()">Excel-Export Details (CSV)</button>
+    <button type="button" onclick="exportProjectTotalsCSV()">Excel-Export Projektsummen (CSV)</button>
+  </div>
+
+  <div class="subtle">
+    Speicherung via <b>DB</b>. Einzelne Einträge können gelöscht werden. Bitte nur eigene Einträge verändern.
+  </div>
+</div>
+
+<div class="two-col">
+  <div class="card">
+    <h3 style="margin:0 0 8px 0;">Erfasste Einträge</h3>
+    <div class="subtle">Detailansicht (jeder Eintrag). Pro Zeile kann gelöscht werden.</div>
+    <table>
+      <thead>
+        <tr>
+          <th>User</th>
+          <th>Kategorie</th>
+          <th>Projekt</th>
+          <th>Monat</th>
+          <th>Art</th>
+          <th>Rolle</th>
+          <th class="num">Stunden</th>
+          <th>Aktion</th>
+        </tr>
+      </thead>
+      <tbody id="entriesBody"></tbody>
+    </table>
+  </div>
+
+  <div class="card">
+    <h3 style="margin:0 0 8px 0;">Totalisierung nach Projekten</h3>
+    <div class="subtle">Projekt einmalig (Intern, Extern, Total) + Gesamtsumme über alle Projekte.</div>
+    <table>
+      <thead>
+        <tr>
+          <th>Projekt</th>
+          <th class="num">Intern</th>
+          <th class="num">Extern</th>
+          <th class="num">Total</th>
+        </tr>
+      </thead>
+      <tbody id="projectTotalsBody"></tbody>
+    </table>
+  </div>
+</div>
+
+<script>
+  /* ------------------------------
+     API URL (relativ – funktioniert, da gleiches Verzeichnis)
+  --------------------------------- */
+  const API_URL = 'api.php';
+
+  /* ------------------------------
+     Default-Monate (bleiben hardcoded)
+  --------------------------------- */
+  const MONTHS_2026 = [
+    { value: "2026-01", label: "Januar 2026" },
+    { value: "2026-02", label: "Februar 2026" },
+    { value: "2026-03", label: "März 2026" },
+    { value: "2026-04", label: "April 2026" },
+    { value: "2026-05", label: "Mai 2026" },
+    { value: "2026-06", label: "Juni 2026" },
+    { value: "2026-07", label: "Juli 2026" },
+    { value: "2026-08", label: "August 2026" },
+    { value: "2026-09", label: "September 2026" },
+    { value: "2026-10", label: "Oktober 2026" },
+    { value: "2026-11", label: "November 2026" },
+    { value: "2026-12", label: "Dezember 2026" }
+  ];
+
+  /* ------------------------------
+     Daten (werden von API geladen)
+  --------------------------------- */
+  let users = [];
+  let projects = [];
+  let entries = [];
+
+  const userSelect      = document.getElementById("userSelect");
+  const userAddBlock    = document.getElementById("userAddBlock");
+  const projectSelect   = document.getElementById("projectSelect");
+  const projectAddBlock = document.getElementById("projectAddBlock");
+  const monthSelect     = document.getElementById("monthSelect");
+
+  /* ------------------------------
+     API Helper
+  --------------------------------- */
+  async function apiGet(type) {
+    const res = await fetch(`${API_URL}?type=${type}`);
+    if (!res.ok) throw new Error(`API Fehler: ${res.status}`);
+    return await res.json();
+  }
+
+  async function apiPost(type, data) {
+    const res = await fetch(`${API_URL}?type=${type}`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(data)
+    });
+    if (!res.ok) throw new Error(`API Fehler: ${res.status}`);
+    return await res.json();
+  }
+
+  async function apiDelete(entryId) {
+    const res = await fetch(`${API_URL}?type=entries&id=${entryId}`, { method: 'DELETE' });
+    if (!res.ok) throw new Error(`API Fehler: ${res.status}`);
+    return await res.json();
+  }
+
+  /* ------------------------------
+     Load Data
+  --------------------------------- */
+  async function loadData() {
+    try {
+      users = await apiGet('users');
+      projects = await apiGet('projects');
+	 console.log("Entries vor Render:", entries);
+	 console.log("Erster Eintrag:", entries[0] || "keine Einträge");
+        entries = await apiGet('entries');
+	entries = entries.map(e => ({
+  	...e,
+  	user: e.user_name || e.user || '',  // fallback
+  	project: e.project_name || e.project || '',
+  	hours: parseFloat(e.hours) || 0
+	}));
+
+	console.log("Nach Mapping:", entries);
+
+    } catch (err) {
+      alert('Fehler beim Laden der Daten: ' + err.message);
+      console.error(err);
+      users = []; projects = []; entries = [];
+    }
+
+    initMonths();
+    initUsers();
+    initProjects();
+    render();
+  }
+
+  /* ------------------------------
+     Init Dropdowns
+  --------------------------------- */
+  function initMonths() {
+    monthSelect.innerHTML = "";
+    for (const m of MONTHS_2026) {
+      const opt = document.createElement("option");
+      opt.value = m.value;
+      opt.textContent = m.label;
+      monthSelect.appendChild(opt);
+    }
+    const now = new Date();
+    const ym = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}`;
+    monthSelect.value = MONTHS_2026.some(x => x.value === ym) ? ym : "2026-01";
+  }
+
+  function initUsers() {
+    const categories = [
+      "Leitung ICT", "Assistent und Projektsupport ICT", "Technik ICT",
+      "Applikationen ICT", "Service und Support ICT", "Personal in Ausbildung"
+    ];
+
+    userSelect.innerHTML = "";
+    const ph = document.createElement("option");
+    ph.value = ""; ph.textContent = "Bitte Benutzer auswählen …"; ph.disabled = true; ph.selected = true;
+    userSelect.appendChild(ph);
+
+    for (const cat of categories) {
+      const group = document.createElement("optgroup");
+      group.label = cat;
+      users
+        .filter(u => u.category === cat)
+        .sort((a,b) => a.name.localeCompare(b.name, "de"))
+        .forEach(u => {
+          const opt = document.createElement("option");
+          opt.value = u.name;
+          opt.textContent = u.name;
+          group.appendChild(opt);
+        });
+      userSelect.appendChild(group);
+    }
+
+    const optOther = document.createElement("option");
+    optOther.value = "__ADD_USER__";
+    optOther.textContent = "Benutzer hinzufügen …";
+    userSelect.appendChild(optOther);
+  }
+
+  function initProjects() {
+    projectSelect.innerHTML = "";
+    const ph = document.createElement("option");
+    ph.value = ""; ph.textContent = "Bitte Projekt auswählen …"; ph.disabled = true; ph.selected = true;
+    projectSelect.appendChild(ph);
+
+    projects
+      .slice()
+      .sort((a,b) => a.localeCompare(b, "de"))
+      .forEach(p => {
+        const opt = document.createElement("option");
+        opt.value = p;
+        opt.textContent = p;
+        projectSelect.appendChild(opt);
+      });
+
+    const optAdd = document.createElement("option");
+    optAdd.value = "__ADD_PROJECT__";
+    optAdd.textContent = "Projekt hinzufügen …";
+    projectSelect.appendChild(optAdd);
+  }
+
+  userSelect.addEventListener("change", () => {
+    userAddBlock.classList.toggle("hidden", userSelect.value !== "__ADD_USER__");
+  });
+
+  projectSelect.addEventListener("change", () => {
+    projectAddBlock.classList.toggle("hidden", projectSelect.value !== "__ADD_PROJECT__");
+  });
+
+  function getUserCategory(userName) {
+    const u = users.find(x => x.name === userName);
+    return u ? u.category : "";
+  }
+
+  /* ------------------------------
+     Add User / Project
+  --------------------------------- */
+  async function addUser() {
+    const name = document.getElementById("newUserName").value.trim();
+    const category = document.getElementById("newUserCategory").value;
+
+    if (!name) { alert("Bitte Benutzername eingeben."); return; }
+
+    try {
+      await apiPost('users', { name, category });
+      await loadData();
+      userSelect.value = name;
+      userAddBlock.classList.add("hidden");
+      document.getElementById("newUserName").value = "";
+    } catch (err) {
+      alert("Fehler beim Hinzufügen: " + err.message);
+    }
+  }
+
+  async function addProject() {
+    const name = document.getElementById("newProjectName").value.trim();
+    if (!name) { alert("Bitte Projektname eingeben."); return; }
+
+    try {
+      await apiPost('projects', { name });
+      await loadData();
+      projectSelect.value = name;
+      projectAddBlock.classList.add("hidden");
+      document.getElementById("newProjectName").value = "";
+    } catch (err) {
+      alert("Fehler beim Hinzufügen: " + err.message);
+    }
+  }
+
+  /* ------------------------------
+     Save / Delete Entries
+  --------------------------------- */
+  async function saveEntry() {
+    const user = userSelect.value;
+    const project = projectSelect.value;
+
+    if (!user || user === "__ADD_USER__") { alert("Bitte Benutzer auswählen oder hinzufügen."); return; }
+    if (!project || project === "__ADD_PROJECT__") { alert("Bitte Projekt auswählen oder hinzufügen."); return; }
+
+    const month = monthSelect.value;
+    const type = document.getElementById("typeSelect").value;
+    const role = document.getElementById("roleSelect").value;
+    const hours = parseFloat(document.getElementById("hoursInput").value);
+
+    if (!month) { alert("Bitte Monat auswählen."); return; }
+    if (!hours || hours <= 0) { alert("Bitte gültige Stunden > 0 eingeben."); return; }
+
+    try {
+      await apiPost('entries', {
+        user_name: user,
+        category: getUserCategory(user),
+        project_name: project,
+        month,
+        type,
+        role,
+        hours
+      });
+      await loadData();
+      document.getElementById("hoursInput").value = "";
+    } catch (err) {
+      alert("Fehler beim Speichern: " + err.message);
+    }
+  }
+
+  async function deleteEntry(entryId) {
+    if (!confirm("Diesen Eintrag löschen?")) return;
+
+    try {
+      await apiDelete(entryId);
+      await loadData();
+    } catch (err) {
+      alert("Fehler beim Löschen: " + err.message);
+    }
+  }
+
+  /* ------------------------------
+     Totals (by Project) + Grand Total
+  --------------------------------- */
+  function computeProjectTotals() {
+    const map = new Map();
+    for (const e of entries) {
+      const key = e.project;
+      if (!map.has(key)) map.set(key, { project: e.project, intern: 0, extern: 0 });
+      const agg = map.get(key);
+      if (e.type === "Intern") agg.intern += e.hours;
+      else agg.extern += e.hours;
+    }
+
+    const rows = Array.from(map.values())
+      .sort((a,b) => a.project.localeCompare(b.project, "de"))
+      .map(r => ({ ...r, total: r.intern + r.extern }));
+
+    const grand = rows.reduce((acc, r) => {
+      acc.intern += r.intern;
+      acc.extern += r.extern;
+      acc.total  += r.total;
+      return acc;
+    }, { intern: 0, extern: 0, total: 0 });
+
+    return { rows, grand };
+  }
+
+  /* ------------------------------
+     Render
+  --------------------------------- */
+  function renderEntries() {
+    const tbody = document.getElementById("entriesBody");
+    tbody.innerHTML = "";
+    const sorted = entries.slice().reverse();
+
+    for (const e of sorted) {
+      const tr = document.createElement("tr");
+      tr.innerHTML = `
+        <td>${escapeHtml(e.user)}</td>
+        <td>${escapeHtml(e.category || "")}</td>
+        <td>${escapeHtml(e.project)}</td>
+        <td>${escapeHtml(e.month)}</td>
+        <td>${escapeHtml(e.type)}</td>
+        <td>${escapeHtml(e.role)}</td>
+        <td class="num">${formatHours(e.hours)}</td>
+        <td><button class="small danger" type="button" onclick="deleteEntry('${e.id}')">Löschen</button></td>
+      `;
+      tbody.appendChild(tr);
+    }
+  }
+
+  function renderProjectTotals() {
+    const tbody = document.getElementById("projectTotalsBody");
+    tbody.innerHTML = "";
+
+    const { rows, grand } = computeProjectTotals();
+
+    for (const r of rows) {
+      const tr = document.createElement("tr");
+      tr.innerHTML = `
+        <td>${escapeHtml(r.project)}</td>
+        <td class="num">${formatHours(r.intern)}</td>
+        <td class="num">${formatHours(r.extern)}</td>
+        <td class="num"><b>${formatHours(r.total)}</b></td>
+      `;
+      tbody.appendChild(tr);
+    }
+
+    const totalTr = document.createElement("tr");
+    totalTr.innerHTML = `
+      <td><b>Total (alle Projekte)</b></td>
+      <td class="num"><b>${formatHours(grand.intern)}</b></td>
+      <td class="num"><b>${formatHours(grand.extern)}</b></td>
+      <td class="num"><b>${formatHours(grand.total)}</b></td>
+    `;
+    tbody.appendChild(totalTr);
+  }
+
+  function render() {
+    renderEntries();
+    renderProjectTotals();
+  }
+
+  /* ------------------------------
+     CSV Export (Excel)
+  --------------------------------- */
+  function exportDetailsCSV() {
+    if (!entries.length) { alert("Keine Daten vorhanden."); return; }
+
+    const header = ["User","Kategorie","Projekt","Monat","Stundenart","Rolle","Stunden"];
+    const lines = [header.join(";")];
+
+    for (const e of entries) {
+      lines.push([
+        e.user,
+        e.category || "",
+        e.project,
+        e.month,
+        e.type,
+        e.role,
+        String(e.hours).replace(".", ",")
+      ].map(csvEscape).join(";"));
+    }
+
+    downloadCSV(lines.join("\n"), `Projektstunden_Details_2026_${todayISO()}.csv`);
+  }
+
+  function exportProjectTotalsCSV() {
+    const { rows, grand } = computeProjectTotals();
+    if (!rows.length) { alert("Keine Daten vorhanden."); return; }
+
+    const header = ["Projekt","Intern","Extern","Total"];
+    const lines = [header.join(";")];
+
+    for (const r of rows) {
+      lines.push([
+        r.project,
+        String(r.intern).replace(".", ","),
+        String(r.extern).replace(".", ","),
+        String(r.total).replace(".", ",")
+      ].map(csvEscape).join(";"));
+    }
+
+    lines.push([
+      "Total (alle Projekte)",
+      String(grand.intern).replace(".", ","),
+      String(grand.extern).replace(".", ","),
+      String(grand.total).replace(".", ",")
+    ].map(csvEscape).join(";"));
+
+    downloadCSV(lines.join("\n"), `Projektstunden_Projektsummen_2026_${todayISO()}.csv`);
+  }
+
+  function downloadCSV(content, filename) {
+    const csvContent = "\ufeff" + content; // BOM für Excel
+    const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+    const url = URL.createObjectURL(blob);
+
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+  }
+
+  function csvEscape(v) {
+    const s = String(v ?? "");
+    if (/[;"\n\r]/.test(s)) return '"' + s.replace(/"/g, '""') + '"';
+    return s;
+  }
+
+  /* ------------------------------
+     Helpers
+  --------------------------------- */
+  function todayISO() { return new Date().toISOString().slice(0,10); }
+
+  function formatHours(x) {
+    const n = Math.round((x + Number.EPSILON) * 100) / 100;
+    return n.toLocaleString("de-CH", { minimumFractionDigits: 0, maximumFractionDigits: 2 });
+  }
+
+  function escapeHtml(s) {
+    return String(s ?? "").replace(/[&<>"']/g, (c) => ({
+      "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;"
+    }[c]));
+  }
+
+  /* ------------------------------
+     Boot
+  --------------------------------- */
+  loadData();
+</script>
+</body>
+</html>
